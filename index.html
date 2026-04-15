@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="المتابعة">
+<meta name="theme-color" content="#08080d">
+<title>المتابعة اليومية</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:#08080d;color:#e8e8f0;line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:80px;
+}
+.app{max-width:460px;margin:0 auto;padding:0 16px}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:#e8e8f0;-webkit-appearance:none}
+input,textarea{font-family:inherit;-webkit-appearance:none;appearance:none}
+
+.hdr{text-align:center;padding:50px 0 18px}
+.hdr h1{font-size:1.2rem;font-weight:700}
+
+.row{display:flex;gap:8px;margin-bottom:12px}
+.scard{flex:1;background:#101016;border:1px solid #1e1e2a;border-radius:10px;padding:14px 16px}
+.slbl{font-size:11px;font-weight:600;letter-spacing:.3px}
+.snum{font-size:28px;font-weight:700;margin-top:2px}
+.ssub{font-size:10px;color:#505068;margin-top:1px}
+
+.week{display:flex;gap:2px;margin-bottom:16px}
+.wd{flex:1;text-align:center;padding:7px 2px;border-radius:7px;border:1px solid transparent}
+.wd.sel{background:#14141e;border-color:#2a2a3a}
+.wd-l{font-size:10px;color:#505068}
+.wd-n{font-size:13px;margin:2px 0;color:#505068}
+.wd-n.tod{font-weight:700;color:#e8e8f0}
+.wd-dot{width:14px;height:14px;border-radius:50%;margin:2px auto 0}
+
+.card{background:#101016;border:1px solid #1e1e2a;border-radius:10px;padding:14px 16px;margin-bottom:8px}
+
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mbtn{padding:12px 8px;background:#14141e;border:1px solid #1e1e2a;border-radius:8px;text-align:center}
+.mbtn:active{opacity:.8}
+.mname{font-size:14px;font-weight:600}
+.mdesc{font-size:10px;color:#505068;margin-top:1px}
+
+.mhdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;padding:0 2px}
+.mhdr-l{display:flex;align-items:center;gap:7px}
+.mdot{width:7px;height:7px;border-radius:2px;display:inline-block}
+.mhdr .nm{font-weight:700;font-size:15px}
+.mhdr .ds{font-size:11px;color:#505068}
+.mhdr .cnt{font-size:12px;color:#505068}
+.chg{font-size:10px;color:#505068;padding:2px 6px;border:1px solid #1e1e2a;border-radius:4px;margin-right:7px}
+
+.prog{height:2px;background:#1e1e2a;border-radius:1px;margin-bottom:12px;overflow:hidden}
+.pfill{height:100%;border-radius:1px;transition:width .3s}
+
+.tsk{display:flex;align-items:center;gap:9px;padding:11px 13px;background:#101016;border:1px solid #1e1e2a;border-radius:8px;margin-bottom:3px;width:100%;text-align:right}
+.tsk:active{opacity:.85}
+.chk{width:18px;height:18px;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.chk-off{border:1.5px solid #ffffff22}
+.chk-on{color:#08080d}
+.ttxt{font-size:13px;flex:1}
+.ttxt-d{color:#505068;text-decoration:line-through}
+.ttxt-p{font-weight:600}
+.pdot{width:4px;height:4px;border-radius:50%;flex-shrink:0;margin-right:auto}
+
+.abtn{width:100%;padding:9px;font-size:12px;color:#505068;border:1px dashed #1e1e2a;border-radius:7px;margin-top:6px}
+.arow{display:flex;gap:5px;margin-top:6px}
+.inp{width:100%;padding:9px 11px;background:#101016;border:1px solid #1e1e2a;border-radius:7px;color:#e8e8f0;font-size:13px;direction:rtl;outline:none}
+.inp:focus{border-color:#3d8bff}
+.ibtn{padding:0 13px;background:#1e1e2a;border-radius:7px;font-size:13px;font-weight:600;white-space:nowrap}
+.dbtn{font-size:11px;color:#303040;padding:2px 4px}
+
+.shdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.stitle{font-size:12px;font-weight:600}
+.sbtn{font-size:11px;color:#505068}
+
+.fi{display:flex;align-items:center;gap:7px;padding:7px 0}
+.fi+.fi{border-top:1px solid #1e1e2a}
+.fdot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.ftxt{font-size:13px;flex:1}
+.ftm{font-size:10px;color:#505068}
+
+.li{display:flex;align-items:center;gap:7px;padding:8px 0}
+.li+.li{border-top:1px solid #1e1e2a}
+.lchk{width:16px;height:16px;border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700}
+.lchk-off{border:1.5px solid #3d8bff33}
+.lchk-on{background:#3d8bff;color:#08080d}
+.ltxt{font-size:13px;flex:1}
+.ltxt-d{color:#505068;text-decoration:line-through}
+
+.nta{width:100%;min-height:65px;padding:10px 12px;background:#14141e;border:1px solid #1e1e2a;border-radius:7px;color:#e8e8f0;font-size:13px;font-family:inherit;direction:rtl;resize:vertical;outline:none;line-height:1.8;margin-top:8px}
+.nprev{font-size:12px;color:#707088;margin-top:5px;line-height:1.7}
+
+.dmsg{text-align:center;padding:18px 12px;margin-top:8px;border-radius:8px;font-weight:600;font-size:13px}
+
+.stats{display:flex;gap:5px;margin-top:18px}
+.st{flex:1;background:#101016;border:1px solid #1e1e2a;border-radius:7px;padding:10px 6px;text-align:center}
+.stn{font-size:17px;font-weight:700}
+.stl{font-size:9px;color:#505068;margin-top:1px}
+
+.cal30{display:flex;flex-wrap:wrap;gap:3px;margin:10px 0}
+.cal30 div{width:calc(14.28% - 3px);height:0;padding-bottom:calc(14.28% - 3px);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;position:relative}
+.cal30 div span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+
+.xbtn{padding:10px 24px;background:#101016;border:1px solid #1e1e2a;border-radius:8px;font-size:12px;color:#707088;margin-top:20px}
+.xbtn:active{background:#14141e}
+
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#08080d;border-top:1px solid #1e1e2a;display:flex;padding:8px 0;padding-bottom:8px;padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 8px);z-index:10}
+.tab{flex:1;text-align:center;padding:6px 0}
+.tab-i{font-size:11px;font-weight:700;width:22px;height:22px;border-radius:6px;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.tab-t{font-size:10px;margin-top:2px}
+
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<div class="app" id="root">
+  <div class="hdr"><h1>المتابعة اليومية</h1></div>
+  <div id="main"></div>
+</div>
+
+<div class="tabs">
+  <button class="tab" id="tab0" onclick="switchTab(0)"><div class="tab-i" id="ti0">⊙</div><div class="tab-t">اليوم</div></button>
+  <button class="tab" id="tab1" onclick="switchTab(1)"><div class="tab-i" id="ti1">☰</div><div class="tab-t">أتعلمها</div></button>
+  <button class="tab" id="tab2" onclick="switchTab(2)"><div class="tab-i" id="ti2">◫</div><div class="tab-t">إحصائيات</div></button>
+</div>
+
+<script>
+// --- DATA ---
+var MODES = {
+  work: {label:"دوام", color:"#e05555", desc:"2pm – 2am"},
+  dev:  {label:"تطوير", color:"#3d8bff", desc:"دراسة + بيزنس"},
+  rest: {label:"راحة", color:"#55b86a", desc:"يوم فري"},
+  cal:  {label:"كاليبريشن", color:"#e8923e", desc:"جلسة عميل"},
+  peak: {label:"ذروة", color:"#c0392b", desc:"شهر 9–10"}
+};
+
+var TASKS = {
+  work: [
+    {id:"quran",cat:"q",text:"ورد القرآن — 20 دقيقة",pri:1},
+    {id:"sira",cat:"q",text:"سيرة — 10 دقائق",pri:0},
+    {id:"podcast",cat:"s",text:"بودكاست تقني بالسيارة",pri:0},
+    {id:"no_phone",cat:"h",text:"ما فتحت الجوال قبل القرآن",pri:0},
+    {id:"sleep",cat:"h",text:"نمت خلال 30 دقيقة من الرجوع",pri:0},
+    {id:"work_note",cat:"s",text:"تعلمت شي جديد بالشغل",pri:0}
+  ],
+  dev: [
+    {id:"quran_long",cat:"q",text:"قرآن — ساعة كاملة",pri:1},
+    {id:"sira",cat:"q",text:"سيرة — 15 دقيقة",pri:0},
+    {id:"study1",cat:"s",text:"بلوك دراسة #1 — ساعة ونص",pri:1},
+    {id:"study2",cat:"s",text:"بلوك دراسة #2 — ساعة ونص",pri:0},
+    {id:"biz",cat:"b",text:"مشروع الكاليبريشن — ساعة+",pri:0},
+    {id:"no_phone",cat:"h",text:"ما فتحت الجوال قبل القرآن",pri:0},
+    {id:"rest_eve",cat:"h",text:"أخذت المساء راحة",pri:0}
+  ],
+  rest: [
+    {id:"quran_rev",cat:"q",text:"قرآن — 30 دقيقة مراجعة",pri:1},
+    {id:"no_work",cat:"h",text:"ارتحت فعلاً — لا دراسة ولا شغل",pri:1},
+    {id:"exercise",cat:"h",text:"تمرين أو مشي",pri:0},
+    {id:"social",cat:"h",text:"وقت مع عائلة أو أصدقاء",pri:0}
+  ],
+  cal: [
+    {id:"quran",cat:"q",text:"ورد القرآن — 20 دقيقة",pri:1},
+    {id:"cal_done",cat:"b",text:"أنجزت جلسة الكاليبريشن",pri:1},
+    {id:"cal_doc",cat:"b",text:"وثقت الجلسة — صور + أرقام",pri:0},
+    {id:"cal_report",cat:"b",text:"رفعت التقرير على PVA",pri:0},
+    {id:"cal_followup",cat:"b",text:"أرسلت ملخص للعميل",pri:0}
+  ],
+  peak: [
+    {id:"quran_min",cat:"q",text:"قرآن — حتى لو 5 دقائق",pri:1},
+    {id:"sleep_ok",cat:"h",text:"نمت 7 ساعات على الأقل",pri:0}
+  ]
+};
+
+var CATC = {q:"#c8a84e",s:"#3d8bff",b:"#e8923e",h:"#55b86a",f:"#a07cdb",custom:"#808090"};
+var DNAMES = ["اثن","ثلا","أرب","خمي","جمع","سبت","أحد"];
+
+// --- STATE ---
+var state, selDate, today, weekDates, curTab;
+
+function init() {
+  today = getToday();
+  selDate = today;
+  weekDates = getWeek();
+  curTab = 0;
+  loadState();
+  draw();
+}
+
+function getToday() {
+  var d = new Date();
+  return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+}
+function pad(n) { return n < 10 ? "0"+n : ""+n; }
+
+function getWeek() {
+  var t = new Date();
+  var day = t.getDay();
+  var diff = t.getDate() - day + (day === 0 ? -6 : 1);
+  t.setDate(diff);
+  var arr = [];
+  for (var i = 0; i < 7; i++) {
+    var x = new Date(t);
+    x.setDate(t.getDate() + i);
+    arr.push(x.getFullYear() + "-" + pad(x.getMonth()+1) + "-" + pad(x.getDate()));
+  }
+  return arr;
+}
+
+function loadState() {
+  try {
+    var raw = localStorage.getItem("trk4");
+    state = raw ? JSON.parse(raw) : null;
+  } catch(e) { state = null; }
+  if (!state) state = {days:{}, streaks:{quran:0, best:0}, custom:[], learn:[]};
+  if (!state.custom) state.custom = [];
+  if (!state.learn) state.learn = [];
+  if (!state.streaks) state.streaks = {quran:0, best:0};
+}
+
+function saveState() {
+  try { localStorage.setItem("trk4", JSON.stringify(state)); } catch(e) {}
+}
+
+function getDay(date) {
+  return state.days[date] || {mode:null, tasks:{}, note:"", fl:[]};
+}
+
+// --- ACTIONS ---
+function pickMode(m) {
+  var d = getDay(selDate);
+  d.mode = m;
+  state.days[selDate] = d;
+  saveState(); draw();
+}
+
+function clearMode() {
+  var d = getDay(selDate);
+  d.mode = null;
+  state.days[selDate] = d;
+  saveState(); draw();
+}
+
+function toggleTask(tid) {
+  var d = getDay(selDate);
+  d.tasks[tid] = !d.tasks[tid];
+  state.days[selDate] = d;
+  updateStreak();
+  saveState(); draw();
+}
+
+function updateStreak() {
+  var qIds = ["quran","quran_long","quran_rev","quran_min"];
+  var s = 0;
+  var d = new Date();
+  for (var i = 0; i < 400; i++) {
+    var ds = d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+    var day = state.days[ds] || {tasks:{}};
+    var did = false;
+    for (var j = 0; j < qIds.length; j++) { if (day.tasks[qIds[j]]) did = true; }
+    if (did) s++;
+    else { if (i === 0 && ds === today) {} else break; }
+    d.setDate(d.getDate() - 1);
+  }
+  state.streaks.quran = s;
+  if (s > (state.streaks.best||0)) state.streaks.best = s;
+}
+
+function restDays() {
+  var d = new Date();
+  for (var i = 0; i < 30; i++) {
+    var ds = d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+    if (state.days[ds] && state.days[ds].mode === "rest") return i;
+    d.setDate(d.getDate() - 1);
+  }
+  return 30;
+}
+
+function addCustom() {
+  var inp = document.getElementById("ciInput");
+  if (!inp || !inp.value.trim()) return;
+  state.custom.push({id:"c"+Date.now(), cat:"custom", text:inp.value.trim(), pri:0});
+  inp.value = "";
+  saveState(); draw();
+}
+
+function delCustom(id) {
+  state.custom = state.custom.filter(function(t){return t.id !== id});
+  saveState(); draw();
+}
+
+function addFL() {
+  var inp = document.getElementById("flInput");
+  if (!inp || !inp.value.trim()) return;
+  var d = getDay(selDate);
+  if (!d.fl) d.fl = [];
+  var now = new Date();
+  d.fl.push({text:inp.value.trim(), time:pad(now.getHours())+":"+pad(now.getMinutes())});
+  state.days[selDate] = d;
+  inp.value = "";
+  saveState(); draw();
+}
+
+function saveNote() {
+  var ta = document.getElementById("noteTA");
+  if (!ta) return;
+  var d = getDay(selDate);
+  d.note = ta.value;
+  state.days[selDate] = d;
+  saveState();
+}
+
+function addLearnItem() {
+  var inp = document.getElementById("lrnInput");
+  if (!inp || !inp.value.trim()) return;
+  state.learn.push({text:inp.value.trim(), done:false});
+  inp.value = "";
+  saveState(); draw();
+}
+function toggleLearnItem(i) { state.learn[i].done = !state.learn[i].done; saveState(); draw(); }
+function delLearnItem(i) { state.learn.splice(i, 1); saveState(); draw(); }
+
+function selDay(d) { selDate = d; draw(); }
+function switchTab(t) { curTab = t; draw(); }
+function showEl(id) {
+  var el = document.getElementById(id);
+  if (el) el.style.display = el.style.display === "none" ? "flex" : "none";
+}
+function showBlock(id) {
+  var el = document.getElementById(id);
+  if (el) el.style.display = el.style.display === "none" ? "block" : "none";
+}
+
+function exportCSV() {
+  var qIds = ["quran","quran_long","quran_rev","quran_min"];
+  var lines = ["التاريخ,نوع اليوم,منجز,إجمالي,النسبة,قرآن,فريلانس,ملاحظة"];
+  var keys = Object.keys(state.days).sort();
+  for (var k = 0; k < keys.length; k++) {
+    var date = keys[k];
+    var d = state.days[date];
+    if (!d.mode) continue;
+    var ts = (TASKS[d.mode]||[]).concat(state.custom);
+    var done = 0;
+    for (var j = 0; j < ts.length; j++) { if (d.tasks[ts[j].id]) done++; }
+    var pct = ts.length ? Math.round(done/ts.length*100) : 0;
+    var didQ = "لا";
+    for (var j = 0; j < qIds.length; j++) { if (d.tasks[qIds[j]]) didQ = "نعم"; }
+    var fl = (d.fl||[]).map(function(f){return f.text}).join(" | ");
+    var note = (d.note||"").replace(/,/g,"،").replace(/\n/g," ");
+    lines.push(date+","+MODES[d.mode].label+","+done+","+ts.length+","+pct+"%,"+didQ+","+fl+","+note);
+  }
+  var csv = "\uFEFF" + lines.join("\n");
+  var blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = "tracker-"+today+".csv"; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// --- RENDER ---
+function draw() {
+  var el = document.getElementById("main");
+  var h = "";
+
+  // Tab colors
+  for (var i = 0; i < 3; i++) {
+    var tEl = document.getElementById("ti"+i);
+    var tlEl = document.getElementById("tab"+i);
+    if (tEl) {
+      tEl.style.background = i===curTab ? "#3d8bff22" : "transparent";
+      tEl.style.color = i===curTab ? "#3d8bff" : "#505068";
+    }
+    if (tlEl) {
+      var lbl = tlEl.querySelector(".tab-t");
+      if (lbl) lbl.style.color = i===curTab ? "#3d8bff" : "#505068";
+    }
+  }
+
+  var cur = getDay(selDate);
+  var mode = cur.mode;
+
+  if (curTab === 0) {
+    // === TODAY TAB ===
+    var rd = restDays();
+
+    // Streak row
+    h += '<div class="row">';
+    h += '<div class="scard"><div class="slbl" style="color:#c8a84e">سلسلة القرآن</div>';
+    h += '<div class="snum" style="color:#c8a84e">'+(state.streaks.quran||0)+'</div>';
+    h += '<div class="ssub">أعلى: '+(state.streaks.best||0)+'</div></div>';
+    if (rd >= 5) {
+      h += '<div class="scard" style="border-color:#e0555533"><div class="slbl" style="color:#e05555">تنبيه راحة</div>';
+      h += '<div class="snum" style="color:#e05555">'+rd+'</div>';
+      h += '<div class="ssub" style="color:#e0555588">يوم بدون راحة</div></div>';
+    }
+    h += '</div>';
+
+    // Week strip
+    h += '<div class="week">';
+    for (var i = 0; i < 7; i++) {
+      var dt = weekDates[i];
+      var isSel = dt === selDate;
+      var isT = dt === today;
+      var wd = getDay(dt);
+      var wts = wd.mode ? (TASKS[wd.mode]||[]).concat(state.custom) : [];
+      var wdn = 0;
+      for (var j = 0; j < wts.length; j++) { if (wd.tasks[wts[j].id]) wdn++; }
+      var wpct = wts.length ? Math.round(wdn/wts.length*100) : -1;
+
+      var dotStyle = "";
+      if (!wd.mode) {
+        dotStyle = "background:#14141e;border:2px solid transparent";
+      } else if (wpct === 100) {
+        dotStyle = "background:"+((MODES[wd.mode] && MODES[wd.mode].color)||"#3d8bff")+";border:2px solid transparent;color:#08080d;font-size:9px;font-weight:700";
+      } else {
+        dotStyle = "background:#14141e;border:2px solid "+((MODES[wd.mode] && MODES[wd.mode].color)||"#3d8bff")+"44";
+      }
+
+      h += '<button class="wd'+(isSel?" sel":"")+'" onclick="selDay(\''+dt+'\')">';
+      h += '<div class="wd-l">'+DNAMES[i]+'</div>';
+      h += '<div class="wd-n'+(isT?" tod":"")+'">'+ dt.split("-")[2]+'</div>';
+      h += '<div class="wd-dot" style="'+dotStyle+'">'+(wpct===100?"✓":"")+'</div>';
+      h += '</button>';
+    }
+    h += '</div>';
+
+    // Mode selector
+    if (!mode) {
+      h += '<div class="card"><div style="font-size:13px;color:#707088;margin-bottom:10px">نوع اليوم</div><div class="mgrid">';
+      var mk = ["work","dev","rest","cal","peak"];
+      for (var i = 0; i < mk.length; i++) {
+        var m = MODES[mk[i]];
+        h += '<button class="mbtn" onclick="pickMode(\''+mk[i]+'\')">';
+        h += '<div class="mname" style="color:'+m.color+'">'+m.label+'</div>';
+        h += '<div class="mdesc">'+m.desc+'</div></button>';
+      }
+      h += '</div></div>';
+    }
+
+    if (mode) {
+      var mInfo = MODES[mode];
+      var allTasks = (TASKS[mode]||[]).concat(state.custom);
+      var doneCount = 0;
+      for (var i = 0; i < allTasks.length; i++) { if (cur.tasks[allTasks[i].id]) doneCount++; }
+      var allDone = doneCount === allTasks.length && allTasks.length > 0;
+
+      // Mode header
+      h += '<div class="mhdr"><div class="mhdr-l">';
+      h += '<span class="mdot" style="background:'+mInfo.color+'"></span>';
+      h += '<span class="nm" style="color:'+mInfo.color+'">'+mInfo.label+'</span>';
+      h += '<span class="ds">'+mInfo.desc+'</span></div>';
+      h += '<div style="display:flex;align-items:center">';
+      h += '<span class="cnt" style="'+(allDone?"color:#55b86a":"")+'">'+ doneCount+'/'+allTasks.length+'</span>';
+      h += '<button class="chg" onclick="clearMode()">تغيير</button>';
+      h += '</div></div>';
+
+      // Progress
+      if (allTasks.length) {
+        var pct = (doneCount / allTasks.length) * 100;
+        h += '<div class="prog"><div class="pfill" style="width:'+pct+'%;background:'+mInfo.color+'"></div></div>';
+      }
+
+      // Tasks
+      for (var i = 0; i < allTasks.length; i++) {
+        var t = allTasks[i];
+        var done = cur.tasks[t.id];
+        var cc = CATC[t.cat] || CATC.custom;
+        var isC = t.id && t.id.charAt(0) === "c";
+
+        h += '<div style="display:flex;align-items:center;gap:3px">';
+        h += '<button class="tsk" onclick="toggleTask(\''+t.id+'\')">';
+        if (done) {
+          h += '<div class="chk chk-on" style="background:'+cc+'">✓</div>';
+        } else {
+          h += '<div class="chk chk-off" style="border-color:'+cc+'44"></div>';
+        }
+        h += '<span class="ttxt'+(done?" ttxt-d":"")+(t.pri&&!done?" ttxt-p":"")+'">'+t.text+'</span>';
+        if (t.pri && !done) h += '<div class="pdot" style="background:'+cc+'"></div>';
+        h += '</button>';
+        if (isC) h += '<button class="dbtn" onclick="delCustom(\''+t.id+'\')">×</button>';
+        h += '</div>';
+      }
+
+      // Add task
+      h += '<button class="abtn" onclick="showEl(\'ciRow\')">+ إضافة مهمة</button>';
+      h += '<div class="arow" id="ciRow" style="display:none">';
+      h += '<input class="inp" id="ciInput" placeholder="اسم المهمة" onkeypress="if(event.key===\'Enter\')addCustom()">';
+      h += '<button class="ibtn" onclick="addCustom()">أضف</button></div>';
+
+      // Freelance
+      if (mode !== "peak") {
+        h += '<div class="card" style="margin-top:12px">';
+        h += '<div class="shdr"><div class="stitle" style="color:#a07cdb">فريلانس</div>';
+        h += '<button class="sbtn" onclick="showEl(\'flRow\')">+ مشروع</button></div>';
+        var fls = cur.fl || [];
+        for (var i = 0; i < fls.length; i++) {
+          h += '<div class="fi"><div class="fdot" style="background:#a07cdb"></div>';
+          h += '<span class="ftxt">'+fls[i].text+'</span>';
+          h += '<span class="ftm">'+fls[i].time+'</span></div>';
+        }
+        h += '<div class="arow" id="flRow" style="display:none">';
+        h += '<input class="inp" id="flInput" placeholder="اسم المشروع أو العميل" onkeypress="if(event.key===\'Enter\')addFL()">';
+        h += '<button class="ibtn" onclick="addFL()">أضف</button></div>';
+        h += '</div>';
+      }
+
+      // Note (dev only)
+      if (mode === "dev") {
+        h += '<div class="card">';
+        h += '<button style="width:100%;text-align:right;font-size:12px;color:#707088;background:none;border:none;padding:0;cursor:pointer;font-family:inherit" onclick="showBlock(\'noteBox\')">';
+        h += cur.note ? "تعديل ملاحظة الدراسة" : "وش درست اليوم؟";
+        h += '</button>';
+        h += '<div id="noteBox" style="display:none"><textarea class="nta" id="noteTA" onblur="saveNote()">'+(cur.note||"")+'</textarea></div>';
+        if (cur.note) h += '<div class="nprev">'+cur.note+'</div>';
+        h += '</div>';
+      }
+
+      // Done message
+      if (allDone) {
+        var msg = mode==="rest" ? "ارتحت صح — جاهز لبكرة" : mode==="peak" ? "يوم ثاني عدّى" : "خلصت كل شي";
+        h += '<div class="dmsg" style="background:'+mInfo.color+'0a;border:1px solid '+mInfo.color+'22;color:'+mInfo.color+'">'+msg+'</div>';
+      }
+    }
+
+  } else if (curTab === 1) {
+    // === LEARN TAB ===
+    h += '<div class="card">';
+    h += '<div class="shdr"><div class="stitle" style="color:#3d8bff">قائمة أتعلمها</div>';
+    h += '<button class="sbtn" onclick="showEl(\'lrnRow\')">+ جديد</button></div>';
+    h += '<div class="arow" id="lrnRow" style="display:none;margin-bottom:10px">';
+    h += '<input class="inp" id="lrnInput" placeholder="شي جديد تبي تتعلمه..." onkeypress="if(event.key===\'Enter\')addLearnItem()">';
+    h += '<button class="ibtn" onclick="addLearnItem()">أضف</button></div>';
+
+    var pending = [], completed = [];
+    for (var i = 0; i < state.learn.length; i++) {
+      if (state.learn[i].done) completed.push(i); else pending.push(i);
+    }
+
+    if (!state.learn.length) {
+      h += '<div style="font-size:12px;color:#505068;padding:8px 0">لما تلاقي شي جديد تبي تتعلمه — ضيفه هنا</div>';
+    }
+
+    for (var k = 0; k < pending.length; k++) {
+      var idx = pending[k]; var item = state.learn[idx];
+      h += '<div class="li"><button class="lchk lchk-off" onclick="toggleLearnItem('+idx+')"></button>';
+      h += '<span class="ltxt">'+item.text+'</span>';
+      h += '<button class="dbtn" onclick="delLearnItem('+idx+')">×</button></div>';
+    }
+
+    if (completed.length) {
+      h += '<div style="font-size:10px;color:#505068;margin:12px 0 6px">مكتمل ('+completed.length+')</div>';
+      for (var k = 0; k < completed.length; k++) {
+        var idx = completed[k]; var item = state.learn[idx];
+        h += '<div class="li"><button class="lchk lchk-on" onclick="toggleLearnItem('+idx+')">✓</button>';
+        h += '<span class="ltxt ltxt-d">'+item.text+'</span>';
+        h += '<button class="dbtn" onclick="delLearnItem('+idx+')">×</button></div>';
+      }
+    }
+    h += '</div>';
+
+  } else if (curTab === 2) {
+    // === STATS TAB ===
+    var totalStudy = 0, totalCal = 0, totalFL = 0, totalDays = 0;
+    var keys = Object.keys(state.days);
+    for (var i = 0; i < keys.length; i++) {
+      var d = state.days[keys[i]];
+      if (d.mode) totalDays++;
+      if (d.mode === "dev") totalStudy++;
+      if (d.mode === "cal") totalCal++;
+      totalFL += (d.fl||[]).length;
+    }
+
+    h += '<div class="stats" style="margin-top:0">';
+    h += '<div class="st"><div class="stn" style="color:#c8a84e">'+(state.streaks.quran||0)+'</div><div class="stl">سلسلة قرآن</div></div>';
+    h += '<div class="st"><div class="stn" style="color:#3d8bff">'+totalStudy+'</div><div class="stl">أيام دراسة</div></div>';
+    h += '<div class="st"><div class="stn" style="color:#e8923e">'+totalCal+'</div><div class="stl">كاليبريشن</div></div>';
+    h += '<div class="st"><div class="stn" style="color:#a07cdb">'+totalFL+'</div><div class="stl">فريلانس</div></div>';
+    h += '</div>';
+
+    h += '<div class="st" style="margin-top:8px;padding:16px"><div class="stn" style="color:#a0a0b5;font-size:22px">'+totalDays+'</div><div class="stl">إجمالي أيام مسجلة</div></div>';
+
+    // 30 day calendar
+    h += '<div class="card" style="margin-top:12px"><div class="stitle" style="margin-bottom:10px">آخر 30 يوم</div><div class="cal30">';
+    for (var i = 29; i >= 0; i--) {
+      var d = new Date();
+      d.setDate(d.getDate() - i);
+      var ds = d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+      var dd2 = state.days[ds];
+      var mc = dd2 && dd2.mode ? MODES[dd2.mode].color : null;
+      var bg = mc ? mc+"33" : "#14141e";
+      var clr = mc || "#303040";
+      h += '<div style="background:'+bg+';color:'+clr+'"><span>'+d.getDate()+'</span></div>';
+    }
+    h += '</div></div>';
+
+    // Export
+    h += '<div style="text-align:center;margin-top:20px">';
+    h += '<button class="xbtn" onclick="exportCSV()">تصدير CSV للإكسل</button>';
+    h += '<div style="font-size:10px;color:#505068;margin-top:6px">يفتح في Excel و Google Sheets</div>';
+    h += '</div>';
+  }
+
+  el.innerHTML = h;
+}
+
+// Start
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", function() { try { init(); } catch(e) { document.getElementById("main").innerHTML = '<div style="color:#e05555;padding:20px;text-align:center">خطأ: ' + e.message + '</div>'; } });
+} else {
+  try { init(); } catch(e) { document.getElementById("main").innerHTML = '<div style="color:#e05555;padding:20px;text-align:center">خطأ: ' + e.message + '</div>'; }
+}
+</script>
+</body>
+</html>
